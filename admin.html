@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — QuizApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --green: #00d4aa;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Login ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 0%, #1a1040 0%, var(--bg) 70%);
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+  .login-logo {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 24px;
+  }
+  .login-card h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; letter-spacing: .05em; text-transform: uppercase; }
+  .field input {
+    width: 100%; padding: 14px 18px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: 'Sora', sans-serif; font-size: 15px;
+    outline: none; transition: border .2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none; border-radius: 12px;
+    color: #fff; font-family: 'Sora', sans-serif;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: opacity .2s, transform .1s;
+  }
+  .btn-primary:hover { opacity: .9; }
+  .btn-primary:active { transform: scale(.98); }
+  .error-msg { color: var(--accent2); font-size: 13px; margin-top: 12px; text-align: center; }
+
+  /* ── App ── */
+  #app { display: none; }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+  .topbar-logo span {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .btn-logout {
+    padding: 8px 18px;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 10px; color: var(--muted);
+    font-family: 'Sora', sans-serif; font-size: 13px; cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-logout:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .main { max-width: 1100px; margin: 0 auto; padding: 40px 32px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 32px; background: var(--surface); border-radius: 14px; padding: 6px; width: fit-content; }
+  .tab {
+    padding: 10px 24px; border-radius: 10px; cursor: pointer;
+    font-size: 14px; font-weight: 500; color: var(--muted);
+    transition: all .2s; border: none; background: transparent;
+    font-family: 'Sora', sans-serif;
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+
+  /* ── Create test ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+  .card h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .form-group input, .form-group textarea {
+    width: 100%; padding: 14px 18px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: 'Sora', sans-serif; font-size: 14px;
+    outline: none; transition: border .2s; resize: vertical;
+  }
+  .form-group textarea { min-height: 280px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.7; }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+
+  .format-hint {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;
+  }
+  .format-hint p { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .format-hint pre {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: var(--green); line-height: 1.8;
+  }
+
+  .btn-create {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none; border-radius: 12px; color: #fff;
+    font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: opacity .2s, transform .1s;
+  }
+  .btn-create:hover { opacity: .9; }
+  .btn-create:active { transform: scale(.98); }
+  .btn-create:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Success message */
+  .success-box {
+    background: rgba(0,212,170,.1); border: 1px solid rgba(0,212,170,.3);
+    border-radius: 12px; padding: 20px 24px; margin-top: 20px; display: none;
+  }
+  .success-box h3 { color: var(--green); font-size: 16px; margin-bottom: 10px; }
+  .success-box .link-box {
+    background: var(--surface2); border-radius: 8px;
+    padding: 12px 16px; font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--text); word-break: break-all;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .btn-copy {
+    padding: 6px 14px; background: var(--accent); border: none;
+    border-radius: 8px; color: #fff; font-size: 12px; cursor: pointer;
+    white-space: nowrap; font-family: 'Sora', sans-serif;
+  }
+
+  /* ── Tests list ── */
+  .tests-grid { display: grid; gap: 16px; }
+  .test-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; transition: border-color .2s;
+  }
+  .test-card:hover { border-color: var(--accent); }
+  .test-info h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .test-meta { display: flex; gap: 16px; }
+  .meta-tag {
+    font-size: 12px; color: var(--muted);
+    background: var(--surface2); padding: 4px 10px;
+    border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+  }
+  .meta-tag.green { color: var(--green); background: rgba(0,212,170,.1); }
+  .test-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-action {
+    padding: 8px 16px; border-radius: 10px; font-size: 13px;
+    cursor: pointer; font-family: 'Sora', sans-serif; font-weight: 500;
+    border: none; transition: all .2s;
+  }
+  .btn-share { background: rgba(108,99,255,.15); color: var(--accent); }
+  .btn-share:hover { background: rgba(108,99,255,.3); }
+  .btn-results { background: rgba(0,212,170,.15); color: var(--green); }
+  .btn-results:hover { background: rgba(0,212,170,.3); }
+  .btn-delete { background: rgba(255,101,132,.15); color: var(--accent2); }
+  .btn-delete:hover { background: rgba(255,101,132,.3); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted); font-size: 15px;
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+  /* ── Results modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+    z-index: 200; display: none;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; width: 100%; max-width: 600px;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .modal-header h2 { font-size: 20px; }
+  .btn-close {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--surface2); border: none; color: var(--muted);
+    font-size: 18px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .result-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; background: var(--surface2);
+    border-radius: 10px; margin-bottom: 8px;
+  }
+  .result-name { font-weight: 500; font-size: 15px; }
+  .result-score { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+  .result-score.good { color: var(--green); }
+  .result-score.ok { color: #ffd60a; }
+  .result-score.bad { color: var(--accent2); }
+  .result-date { color: var(--muted); font-size: 12px; }
+
+  /* Loader */
+  .spinner {
+    width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin .6s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 20px; font-size: 14px;
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s; z-index: 300;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🎯</div>
+    <h1>Admin Panel</h1>
+    <p>Kirish uchun login va parolni kiriting</p>
+    <div class="field">
+      <label>Login</label>
+      <input type="text" id="login-user" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Parol</label>
+      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-primary" id="login-btn" onclick="doLogin()">Kirish</button>
+    <div class="error-msg" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <span>🎯</span> QuizApp Admin
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Chiqish</button>
+  </div>
+
+  <div class="main">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('create')">＋ Test yaratish</button>
+      <button class="tab" onclick="switchTab('tests')">📋 Testlar</button>
+    </div>
+
+    <!-- CREATE TAB -->
+    <div id="tab-create">
+      <div class="card">
+        <h2>Yangi test yaratish</h2>
+        <p>Test nomini va savollarni kiriting. Har bir savol yangi blokda bo'lsin.</p>
+
+        <div class="format-hint">
+          <p>📋 Savol formati:</p>
+          <pre>Savol matni?
+A) variant1
+B) variant2
+#C) to'g'ri javob
+D) variant4</pre>
+        </div>
+
+        <div class="form-group">
+          <label>Test nomi</label>
+          <input type="text" id="test-title" placeholder="Masalan: Tarix fanidan test">
+        </div>
+
+        <div class="form-group">
+          <label>Savollar (har biri bo'sh qator bilan ajratilsin)</label>
+          <textarea id="test-questions" placeholder="Savol matni?
+A) variant1
+B) variant2
+#C) to'g'ri javob
+D) variant4
+
+Ikkinchi savol?
+#A) to'g'ri javob
+B) variant2
+C) variant3
+D) variant4"></textarea>
+        </div>
+
+        <button class="btn-create" id="create-btn" onclick="createTest()">
+          Test yaratish
+        </button>
+
+        <div class="success-box" id="success-box">
+          <h3>✅ Test muvaffaqiyatli yaratildi!</h3>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Quyidagi havolani foydalanuvchilarga yuboring:</p>
+          <div class="link-box">
+            <span id="test-link-text"></span>
+            <button class="btn-copy" onclick="copyLink()">Nusxa olish</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTS TAB -->
+    <div id="tab-tests" style="display:none">
+      <div class="tests-grid" id="tests-list">
+        <div class="empty-state">
+          <div class="icon">⏳</div>
+          <p>Yuklanmoqda...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS MODAL -->
+<div class="modal-overlay" id="results-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="results-title">Natijalar</h2>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="results-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentLink = "";
+
+// ── Auth ──
+async function doLogin() {
+  const btn = document.getElementById("login-btn");
+  const err = document.getElementById("login-error");
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value;
+  if (!u || !p) { err.textContent = "Login va parolni kiriting"; return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Tekshirilmoqda...';
+  err.textContent = "";
+
+  try {
+    const r = await fetch("/api/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({username: u, password: p})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+    } else {
+      err.textContent = d.error || "Xatolik";
+    }
+  } catch(e) {
+    err.textContent = "Server bilan bog'lanib bo'lmadi";
+  }
+  btn.disabled = false;
+  btn.textContent = "Kirish";
+}
+
+async function doLogout() {
+  await fetch("/api/logout", {method:"POST"});
+  location.reload();
+}
+
+// Enter bilan login
+document.getElementById("login-pass").addEventListener("keydown", e => {
+  if (e.key === "Enter") doLogin();
+});
+
+// ── Tabs ──
+function switchTab(tab) {
+  document.getElementById("tab-create").style.display = tab === "create" ? "block" : "none";
+  document.getElementById("tab-tests").style.display  = tab === "tests"  ? "block" : "none";
+  document.querySelectorAll(".tab").forEach((el, i) => {
+    el.classList.toggle("active", (i === 0 && tab === "create") || (i === 1 && tab === "tests"));
+  });
+  if (tab === "tests") loadTests();
+}
+
+// ── Create test ──
+async function createTest() {
+  const title = document.getElementById("test-title").value.trim();
+  const questions = document.getElementById("test-questions").value.trim();
+  const btn = document.getElementById("create-btn");
+  const box = document.getElementById("success-box");
+
+  if (!title) { showToast("Test nomini kiriting", "error"); return; }
+  if (!questions) { showToast("Savollarni kiriting", "error"); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Saqlanmoqda...';
+  box.style.display = "none";
+
+  try {
+    const r = await fetch("/api/tests", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({title, questions})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      const link = location.origin + "/quiz/" + d.link;
+      currentLink = link;
+      document.getElementById("test-link-text").textContent = link;
+      box.style.display = "block";
+      if (d.skipped > 0) showToast(`${d.skipped} ta blok o'tkazib yuborildi`, "error");
+      else showToast(`${d.question_count} ta savol saqlandi!`, "success");
+      document.getElementById("test-title").value = "";
+      document.getElementById("test-questions").value = "";
+    } else {
+      showToast(d.error || "Xatolik yuz berdi", "error");
+    }
+  } catch(e) {
+    showToast("Server bilan bog'lanib bo'lmadi", "error");
+  }
+  btn.disabled = false;
+  btn.textContent = "Test yaratish";
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(currentLink).then(() => showToast("Havola nusxalandi!", "success"));
+}
+
+// ── Tests list ──
+async function loadTests() {
+  const container = document.getElementById("tests-list");
+  container.innerHTML = '<div class="empty-state"><div class="icon">⏳</div><p>Yuklanmoqda...</p></div>';
+  try {
+    const r = await fetch("/api/tests");
+    const tests = await r.json();
+    if (!tests.length) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>Hali test yaratilmagan</p></div>';
+      return;
+    }
+    container.innerHTML = tests.map(t => `
+      <div class="test-card">
+        <div class="test-info">
+          <h3>${esc(t.title)}</h3>
+          <div class="test-meta">
+            <span class="meta-tag">ID: ${t.id}</span>
+            <span class="meta-tag green">❓ ${t.question_count} ta savol</span>
+            <span class="meta-tag">${t.created_at.slice(0,10)}</span>
+          </div>
+        </div>
+        <div class="test-actions">
+          <button class="btn-action btn-share" onclick="shareTest('${t.link}')">🔗 Ulashish</button>
+          <button class="btn-action btn-results" onclick="showResults(${t.id}, '${esc(t.title)}')">📊 Natijalar</button>
+          <button class="btn-action btn-delete" onclick="deleteTest(${t.id})">🗑 O'chirish</button>
+        </div>
+      </div>
+    `).join("");
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>Yuklab bo\'lmadi</p></div>';
+  }
+}
+
+function shareTest(link) {
+  const url = location.origin + "/quiz/" + link;
+  navigator.clipboard.writeText(url).then(() => showToast("Havola nusxalandi!", "success"));
+}
+
+async function deleteTest(id) {
+  if (!confirm("Testni o'chirishni tasdiqlaysizmi?")) return;
+  try {
+    await fetch(`/api/tests/${id}`, {method:"DELETE"});
+    showToast("Test o'chirildi", "success");
+    loadTests();
+  } catch(e) {
+    showToast("Xatolik", "error");
+  }
+}
+
+async function showResults(id, title) {
+  document.getElementById("results-title").textContent = title + " — Natijalar";
+  document.getElementById("results-body").innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">Yuklanmoqda...</div>';
+  document.getElementById("results-modal").classList.add("open");
+
+  const r = await fetch(`/api/tests/${id}/results`);
+  const results = await r.json();
+
+  if (!results.length) {
+    document.getElementById("results-body").innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">Hali hech kim topshirmagan</div>';
+    return;
+  }
+
+  document.getElementById("results-body").innerHTML = results.map(r => {
+    const pct = r.total ? Math.round(r.score / r.total * 100) : 0;
+    const cls = pct >= 70 ? "good" : pct >= 50 ? "ok" : "bad";
+    return `
+      <div class="result-row">
+        <div>
+          <div class="result-name">${esc(r.name)}</div>
+          <div class="result-date">${r.completed_at.slice(0,16)}</div>
+        </div>
+        <div class="result-score ${cls}">${r.score}/${r.total} (${pct}%)</div>
+      </div>`;
+  }).join("");
+}
+
+function closeModal() {
+  document.getElementById("results-modal").classList.remove("open");
+}
+
+// ── Helpers ──
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast " + (type || "");
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// ── Init ──
+(async () => {
+  const r = await fetch("/api/me");
+  const d = await r.json();
+  if (d.admin) {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  }
+})();
+</script>
+</body>
+</html>

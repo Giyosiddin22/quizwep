@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizApp — Online Test Platformasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06060f;
+    --surface: #10101c;
+    --border: #1e1e30;
+    --accent: #7c6af7;
+    --accent2: #f97066;
+    --green: #34d399;
+    --text: #eeeef5;
+    --muted: #5a5a7a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 40px 20px;
+    background: radial-gradient(ellipse at 50% 30%, #1a0d40 0%, var(--bg) 65%);
+  }
+  .hero-inner { max-width: 640px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(124,106,247,.15); color: var(--accent);
+    padding: 8px 18px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; margin-bottom: 32px;
+    border: 1px solid rgba(124,106,247,.25);
+    animation: fadeDown .6s ease;
+  }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+  .hero h1 {
+    font-size: clamp(38px, 7vw, 64px);
+    font-weight: 800; line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: fadeUp .6s .1s ease both;
+  }
+  .hero p {
+    font-size: 18px; color: var(--muted); line-height: 1.7;
+    margin-bottom: 44px;
+    animation: fadeUp .6s .2s ease both;
+  }
+  .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeUp .6s .3s ease both; }
+
+  .btn-main {
+    padding: 16px 36px;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    border: none; border-radius: 14px; color: #fff;
+    font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-block;
+    transition: all .2s;
+    box-shadow: 0 8px 30px rgba(124,106,247,.35);
+  }
+  .btn-main:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(124,106,247,.45); }
+
+  .btn-outline {
+    padding: 16px 36px;
+    background: transparent; border: 1.5px solid var(--border);
+    border-radius: 14px; color: var(--muted);
+    font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 500;
+    cursor: pointer; text-decoration: none; display: inline-block;
+    transition: all .2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .features {
+    max-width: 1000px; margin: 0 auto; padding: 80px 20px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;
+  }
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px;
+    transition: border-color .2s, transform .2s;
+  }
+  .feature-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .feature-icon { font-size: 36px; margin-bottom: 18px; }
+  .feature-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+  .feature-card p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">🎯 Online Test Platformasi</div>
+    <h1>Testlaringizni yarating va ulashing</h1>
+    <p>Admin panel orqali test yarating, havola orqali ulashing. Foydalanuvchilar istalgan qurilmadan topshirsin.</p>
+    <div class="hero-btns">
+      <a href="/admin" class="btn-main">Admin panelga kirish →</a>
+    </div>
+  </div>
+</div>
+
+<div class="features">
+  <div class="feature-card">
+    <div class="feature-icon">📝</div>
+    <h3>Tez yaratish</h3>
+    <p>100 tagacha savolni bir marta yuborish orqali test yarating. Oddiy format, tez natija.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔗</div>
+    <h3>Havola orqali ulashish</h3>
+    <p>Har bir test uchun noyob havola. Foydalanuvchilar ro'yxatdan o'tmasdan topshiradi.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🎲</div>
+    <h3>Savollar aralashadi</h3>
+    <p>Har topshirishda savollar va variantlar tartib-tartibsiz chiqadi. Aldashning iloji yo'q.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">📊</div>
+    <h3>Natijalar</h3>
+    <p>Admin panelda kim, qachon, qanday natija ko'rsatganini ko'ring.</p>
+  </div>
+</div>
+</body>
+</html>

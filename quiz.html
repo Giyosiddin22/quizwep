@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test — QuizApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06060f;
+    --surface: #10101c;
+    --surface2: #181828;
+    --border: #252538;
+    --accent: #7c6af7;
+    --accent2: #f97066;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --text: #eeeef5;
+    --muted: #5a5a7a;
+    --radius: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Name Screen ── */
+  #name-screen {
+    min-height: 100vh; display: flex;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 30% 20%, #1a0d40 0%, var(--bg) 60%);
+    padding: 20px;
+  }
+  .name-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 28px; padding: 52px 44px;
+    max-width: 460px; width: 100%;
+    box-shadow: 0 60px 120px rgba(0,0,0,.6);
+    animation: fadeUp .5s ease;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(124,106,247,.15); color: var(--accent);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .name-card h1 { font-size: 30px; font-weight: 700; line-height: 1.2; margin-bottom: 10px; }
+  .name-card .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 36px; line-height: 1.6; }
+  .name-card .q-count {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 28px; font-size: 14px; color: var(--muted);
+  }
+  .name-card .q-count strong { color: var(--text); }
+  .name-field {
+    width: 100%; padding: 15px 20px;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 14px; color: var(--text);
+    font-family: 'Sora', sans-serif; font-size: 15px;
+    outline: none; transition: border .2s; margin-bottom: 16px;
+  }
+  .name-field:focus { border-color: var(--accent); }
+  .btn-start {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    border: none; border-radius: 14px; color: #fff;
+    font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-start:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(124,106,247,.4); }
+  .btn-start:active { transform: scale(.98); }
+
+  /* ── Quiz Screen ── */
+  #quiz-screen { display: none; min-height: 100vh; padding: 0 0 60px; }
+
+  .quiz-header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 16px 24px; position: sticky; top: 0; z-index: 10;
+  }
+  .quiz-header-inner { max-width: 720px; margin: 0 auto; }
+  .quiz-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; }
+  .progress-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #a78bfa); border-radius: 3px; transition: width .4s ease; }
+  .progress-text { font-size: 13px; color: var(--muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+
+  .quiz-body { max-width: 720px; margin: 0 auto; padding: 40px 24px; }
+
+  .question-wrap { animation: fadeUp .35s ease; }
+  .q-number {
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 14px;
+  }
+  .q-text { font-size: 20px; font-weight: 600; line-height: 1.5; margin-bottom: 28px; }
+
+  .options { display: grid; gap: 12px; }
+  .option-btn {
+    width: 100%; padding: 18px 22px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 14px; color: var(--text);
+    font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 500;
+    cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 14px;
+    transition: all .2s;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(124,106,247,.08); transform: translateX(4px); }
+  .option-btn .opt-label {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all .2s;
+  }
+  .option-btn.correct {
+    border-color: var(--green); background: rgba(52,211,153,.08);
+    pointer-events: none;
+  }
+  .option-btn.correct .opt-label { background: var(--green); border-color: var(--green); color: #000; }
+  .option-btn.wrong {
+    border-color: var(--accent2); background: rgba(249,112,102,.08);
+    pointer-events: none;
+  }
+  .option-btn.wrong .opt-label { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  .option-btn.disabled { pointer-events: none; opacity: .6; }
+
+  .feedback-banner {
+    margin-top: 20px; padding: 16px 20px;
+    border-radius: 12px; font-size: 14px; font-weight: 500;
+    animation: fadeUp .3s ease; display: none;
+  }
+  .feedback-banner.correct { background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.3); color: var(--green); }
+  .feedback-banner.wrong { background: rgba(249,112,102,.12); border: 1px solid rgba(249,112,102,.3); color: var(--accent2); }
+
+  .btn-next {
+    margin-top: 28px; padding: 15px 40px;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    border: none; border-radius: 14px; color: #fff;
+    font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: none; transition: all .2s;
+    animation: fadeUp .3s ease;
+  }
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(124,106,247,.4); }
+
+  /* ── Result Screen ── */
+  #result-screen {
+    display: none; min-height: 100vh;
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 70% 80%, #1a0d40 0%, var(--bg) 60%);
+    padding: 20px;
+  }
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 28px; padding: 52px 44px;
+    max-width: 500px; width: 100%; text-align: center;
+    animation: fadeUp .5s ease;
+  }
+  .result-emoji { font-size: 64px; margin-bottom: 20px; display: block; }
+  .result-card h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .result-card .test-name { color: var(--muted); font-size: 15px; margin-bottom: 36px; }
+
+  .score-ring {
+    width: 140px; height: 140px; margin: 0 auto 32px;
+    position: relative; display: flex; align-items: center; justify-content: center;
+  }
+  .score-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .score-ring .score-text {
+    font-size: 32px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    position: relative; z-index: 1;
+  }
+  .score-ring .score-pct { font-size: 13px; color: var(--muted); }
+
+  .result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; }
+  .stat-box {
+    background: var(--surface2); border-radius: 14px; padding: 18px;
+  }
+  .stat-box .stat-num { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
+  .stat-box .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .stat-box.green .stat-num { color: var(--green); }
+  .stat-box.red .stat-num { color: var(--accent2); }
+
+  .result-comment { color: var(--muted); font-size: 15px; margin-bottom: 32px; line-height: 1.6; }
+  .btn-retry {
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    border: none; border-radius: 14px; color: #fff;
+    font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all .2s; margin-bottom: 12px;
+  }
+  .btn-retry:hover { transform: translateY(-1px); }
+
+  /* ── Error ── */
+  #error-screen {
+    display: none; min-height: 100vh;
+    align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  #error-screen .icon { font-size: 64px; margin-bottom: 20px; }
+  #error-screen h2 { font-size: 24px; margin-bottom: 8px; }
+  #error-screen p { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- NAME SCREEN -->
+<div id="name-screen">
+  <div class="name-card">
+    <div class="badge">🎯 Quiz</div>
+    <h1 id="quiz-title-big">Test yuklanmoqda...</h1>
+    <p class="subtitle">Testni boshlashdan oldin ismingizni kiriting.</p>
+    <div class="q-count">
+      ❓ <span>Jami: <strong id="q-count-num">—</strong> ta savol</span>
+    </div>
+    <input class="name-field" type="text" id="user-name" placeholder="Ismingizni kiriting" maxlength="50">
+    <button class="btn-start" onclick="startQuiz()">Boshlash →</button>
+  </div>
+</div>
+
+<!-- ERROR SCREEN -->
+<div id="error-screen">
+  <div>
+    <div class="icon">😕</div>
+    <h2>Test topilmadi</h2>
+    <p>Havola noto'g'ri yoki test o'chirilgan.</p>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen">
+  <div class="quiz-header">
+    <div class="quiz-header-inner">
+      <div class="quiz-title" id="header-title"></div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="progress-text" id="progress-text">0 / 0</div>
+      </div>
+    </div>
+  </div>
+  <div class="quiz-body" id="quiz-body"></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" style="display:flex">
+  <div class="result-card" id="result-card" style="display:none"></div>
+</div>
+
+<script>
+const LABELS = ["A","B","C","D"];
+let quizData = null;
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+let userName = "";
+const link = location.pathname.split("/quiz/")[1];
+
+// ── Load quiz ──
+async function loadQuiz() {
+  try {
+    const r = await fetch(`/api/quiz/${link}`);
+    if (!r.ok) throw new Error();
+    quizData = await r.json();
+    document.getElementById("quiz-title-big").textContent = quizData.title;
+    document.getElementById("q-count-num").textContent = quizData.questions.length;
+    document.getElementById("name-screen").style.display = "flex";
+  } catch(e) {
+    document.getElementById("name-screen").style.display = "none";
+    document.getElementById("error-screen").style.display = "flex";
+  }
+}
+
+function startQuiz() {
+  userName = document.getElementById("user-name").value.trim() || "Anonim";
+  document.getElementById("name-screen").style.display = "none";
+  document.getElementById("quiz-screen").style.display = "block";
+  document.getElementById("header-title").textContent = quizData.title;
+  currentIdx = 0; score = 0;
+  showQuestion();
+}
+
+// Enter bilan boshlash
+document.getElementById("user-name").addEventListener("keydown", e => {
+  if (e.key === "Enter") startQuiz();
+});
+
+// ── Show question ──
+function showQuestion() {
+  answered = false;
+  const q = quizData.questions[currentIdx];
+  const total = quizData.questions.length;
+
+  // Progress
+  const pct = (currentIdx / total * 100);
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-text").textContent = `${currentIdx + 1} / ${total}`;
+
+  const body = document.getElementById("quiz-body");
+  body.innerHTML = `
+    <div class="question-wrap">
+      <div class="q-number">Savol ${currentIdx + 1} / ${total}</div>
+      <div class="q-text">${esc(q.text)}</div>
+      <div class="options" id="options-wrap">
+        ${q.options.map((opt, i) => `
+          <button class="option-btn" onclick="selectAnswer(${opt.id}, this)" data-id="${opt.id}">
+            <span class="opt-label">${LABELS[i]}</span>
+            <span>${esc(opt.text)}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div class="feedback-banner" id="feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+        ${currentIdx + 1 < total ? "Keyingi savol →" : "Natijani ko'rish 🎯"}
+      </button>
+    </div>
+  `;
+}
+
+// ── Select answer ──
+async function selectAnswer(optionId, btn) {
+  if (answered) return;
+  answered = true;
+
+  // Disable all
+  document.querySelectorAll(".option-btn").forEach(b => b.classList.add("disabled"));
+
+  try {
+    const r = await fetch("/api/quiz/check", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({option_id: optionId})
+    });
+    const d = await r.json();
+    const feedback = document.getElementById("feedback");
+
+    if (d.is_correct) {
+      score++;
+      btn.classList.remove("disabled");
+      btn.classList.add("correct");
+      feedback.textContent = "✅ To'g'ri javob!";
+      feedback.className = "feedback-banner correct";
+      feedback.style.display = "block";
+    } else {
+      btn.classList.remove("disabled");
+      btn.classList.add("wrong");
+      // To'g'ri javobni ko'rsatish
+      document.querySelectorAll(".option-btn").forEach(b => {
+        if (parseInt(b.dataset.id) === d.correct_id) {
+          b.classList.remove("disabled");
+          b.classList.add("correct");
+        }
+      });
+      feedback.textContent = `❌ Noto'g'ri! To'g'ri javob: "${d.correct_text}"`;
+      feedback.className = "feedback-banner wrong";
+      feedback.style.display = "block";
+    }
+  } catch(e) {}
+
+  document.getElementById("btn-next").style.display = "inline-block";
+}
+
+// ── Next ──
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= quizData.questions.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+// ── Result ──
+async function showResult() {
+  document.getElementById("quiz-screen").style.display = "none";
+  document.getElementById("result-screen").style.display = "flex";
+
+  const total = quizData.questions.length;
+  const pct = Math.round(score / total * 100);
+  let emoji, comment;
+
+  if (pct >= 90) { emoji = "🏆"; comment = "Ajoyib natija! Siz bu fanni a'lo bilasiz!"; }
+  else if (pct >= 70) { emoji = "🥈"; comment = "Yaxshi natija! Davom eting!"; }
+  else if (pct >= 50) { emoji = "🥉"; comment = "Yomon emas, lekin ko'proq o'qing!"; }
+  else { emoji = "😕"; comment = "Yana bir bor urinib ko'ring, oldingi natijadan yaxshiroq bo'ladi!"; }
+
+  // Save result
+  try {
+    await fetch("/api/quiz/result", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({test_id: quizData.test_id, name: userName, score, total})
+    });
+  } catch(e) {}
+
+  // Draw ring
+  const r = 54, circ = 2 * Math.PI * r;
+  const fill = circ * (1 - pct / 100);
+  const color = pct >= 70 ? "#34d399" : pct >= 50 ? "#fbbf24" : "#f97066";
+
+  const card = document.getElementById("result-card");
+  card.style.display = "block";
+  card.innerHTML = `
+    <span class="result-emoji">${emoji}</span>
+    <h1>Test yakunlandi!</h1>
+    <p class="test-name">${esc(quizData.title)}</p>
+
+    <div class="score-ring">
+      <svg viewBox="0 0 120 120" width="140" height="140">
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="#252538" stroke-width="10"/>
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="10"
+          stroke-dasharray="${circ}" stroke-dashoffset="${fill}"
+          stroke-linecap="round" style="transition:stroke-dashoffset 1s ease"/>
+      </svg>
+      <div>
+        <div class="score-text">${pct}%</div>
+      </div>
+    </div>
+
+    <div class="result-stats">
+      <div class="stat-box green">
+        <div class="stat-num">${score}</div>
+        <div class="stat-label">To'g'ri</div>
+      </div>
+      <div class="stat-box red">
+        <div class="stat-num">${total - score}</div>
+        <div class="stat-label">Noto'g'ri</div>
+      </div>
+    </div>
+
+    <p class="result-comment">${comment}</p>
+    <button class="btn-retry" onclick="retryQuiz()">🔄 Qayta urinish</button>
+  `;
+}
+
+async function retryQuiz() {
+  document.getElementById("result-screen").style.display = "none";
+  document.getElementById("result-card").style.display = "none";
+  // Reload quiz with fresh shuffle
+  await loadQuiz();
+  startQuiz();
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+// ── Start ──
+loadQuiz();
+</script>
+</body>
+</html>
