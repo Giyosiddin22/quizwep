@@ -20,7 +20,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__, static_folder=".", static_url_path="")
 app.secret_key = os.environ.get("SECRET_KEY", "quizweb-secret-2024-uzb")
 
-DB_FILE = os.environ.get("DB_FILE", "quiz.db")
+_default_db = "/tmp/quiz.db" if os.path.exists("/tmp") else "quiz.db"
+DB_FILE = os.environ.get("DB_FILE", _default_db)
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
@@ -28,21 +29,6 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 # ═══════════════════════════════════════════════════════════════
 #  DATABASE
 # ═══════════════════════════════════════════════════════════════
-
-def get_db():
-    if "db" not in g:
-        g.db = sqlite3.connect(DB_FILE)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
-    return g.db
-
-
-@app.teardown_appcontext
-def close_db(e=None):
-    db = g.pop("db", None)
-    if db:
-        db.close()
-
 
 def init_db():
     db = sqlite3.connect(DB_FILE)
@@ -80,6 +66,25 @@ def init_db():
     """)
     db.commit()
     db.close()
+
+
+
+
+def get_db():
+    # DB ni har safar mavjudligini tekshiramiz (Render /tmp ni reset qilishi mumkin)
+    init_db()
+    if "db" not in g:
+        g.db = sqlite3.connect(DB_FILE)
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(e=None):
+    db = g.pop("db", None)
+    if db:
+        db.close()
 
 
 def gen_link(n=8):
